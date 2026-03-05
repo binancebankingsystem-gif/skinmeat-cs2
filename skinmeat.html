@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKINMEAT</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f131f;--card:#161b28;--dark:#121622;--brd:#1e2436;--hov:#2a3042;--hov2:#32394f;--gold:#f6c860;--lime:#a3e635;--red:#ef4444;--text:#fff;--g4:#9ca3af;--g5:#6b7280;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+button,a{cursor:pointer;font-family:inherit;text-decoration:none;border:none;background:none;color:inherit}
+input{font-family:inherit}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--hov);border-radius:2px}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .5s}
+#loader.gone{opacity:0;pointer-events:none}
+.ld-logo{font-size:40px;font-weight:900;font-style:italic;letter-spacing:-2px}
+.ld-logo .r{color:var(--red)}
+.ld-bar{width:320px;height:4px;background:var(--hov);border-radius:999px;overflow:hidden}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:999px;width:0%;transition:width .3s}
+.ld-txt{font-size:13px;color:var(--g4);font-weight:500}
+.ld-stats{display:flex;gap:24px;margin-top:8px}
+.ld-stat{text-align:center}
+.ld-stat-v{font-size:18px;font-weight:700;color:var(--gold)}
+.ld-stat-l{font-size:11px;color:var(--g5)}
+
+/* LIVE FEED */
+#lf{height:72px;background:var(--dark);border-bottom:1px solid var(--brd);display:flex;align-items:center;overflow:hidden;position:relative;flex-shrink:0}
+.lf-pin{position:absolute;top:0;bottom:0;background:var(--dark);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--brd)}
+.lf-live-pin{left:0;width:64px}
+.lf-best-pin{left:64px;width:64px}
+.lf-dot{width:8px;height:8px;background:var(--red);border-radius:50%;margin-bottom:3px;animation:reddot 1s infinite}
+@keyframes reddot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{opacity:.6;box-shadow:0 0 0 6px transparent}}
+.lf-lbl{font-size:9px;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.8px}
+.lf-scroll{margin-left:128px;flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
+.lf-track{display:flex;gap:8px;animation:lftick 50s linear infinite;will-change:transform}
+.lf-track:hover{animation-play-state:paused}
+@keyframes lftick{to{transform:translateX(-50%)}}
+.lf-item{flex-shrink:0;width:200px;height:56px;border-radius:10px;border:1px solid;display:flex;align-items:center;padding:0 10px;gap:8px;cursor:pointer;transition:filter .15s}
+.lf-item:hover{filter:brightness(1.12)}
+.lf-item.rc{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.3)}
+.lf-item.rp{background:rgba(168,85,247,.07);border-color:rgba(168,85,247,.3)}
+.lf-item.rb{background:rgba(59,130,246,.07);border-color:rgba(59,130,246,.3)}
+.lf-item.rg{background:rgba(246,200,96,.07);border-color:rgba(246,200,96,.3)}
+.lf-item.rpk{background:rgba(236,72,153,.07);border-color:rgba(236,72,153,.3)}
+.lf-item.rmi{background:rgba(107,114,128,.07);border-color:rgba(107,114,128,.3)}
+.lf-img{width:50px;height:34px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 6px rgba(255,255,255,.15))}
+.lf-info .lf-w{font-size:10px;color:var(--g4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.lf-info .lf-s{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.lf-info .lf-p{font-size:11px;font-weight:700;color:var(--gold)}
+
+/* HEADER */
+header{height:64px;background:var(--card);border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100;gap:16px}
+.h-left{display:flex;align-items:center;gap:24px;min-width:0}
+.logo{font-size:22px;font-weight:900;font-style:italic;letter-spacing:-1px;cursor:pointer;flex-shrink:0}
+.logo .r{color:var(--red)}
+.h-on{display:flex;align-items:center;gap:8px;background:var(--dark);padding:6px 12px;border-radius:10px;border:1px solid var(--brd);flex-shrink:0}
+.h-on-dot{width:8px;height:8px;background:#22c55e;border-radius:50%;animation:grndot 1.5s infinite}
+@keyframes grndot{0%,100%{opacity:1}50%{opacity:.3}}
+.h-on-v{color:#22c55e;font-weight:700;font-size:12px;line-height:1}
+.h-on-l{color:var(--g5);font-size:10px}
+nav{display:flex;gap:2px;overflow-x:auto}
+.nb{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;font-size:13px;font-weight:500;color:var(--g4);transition:all .18s;white-space:nowrap;flex-shrink:0}
+.nb:hover{background:var(--brd);color:var(--text)}
+.nb.on{background:var(--hov);color:var(--text)}
+.nb-badge{background:rgba(239,68,68,.2);color:var(--red);font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px}
+.nb-cnt{background:var(--hov);color:var(--g4);font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px}
+.h-right{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.h-tools{display:flex;align-items:center;gap:12px;color:var(--g4)}
+.h-tools button{font-size:16px;transition:color .18s;padding:2px}
+.h-tools button:hover{color:var(--text)}
+.h-lang{display:flex;align-items:center;gap:5px;background:var(--dark);padding:5px 9px;border-radius:8px;border:1px solid var(--brd);cursor:pointer;font-size:12px;font-weight:700}
+.h-lang .flag{width:14px;height:10px;background:var(--red);border-radius:2px;flex-shrink:0}
+.h-user{display:flex;align-items:center;gap:10px;background:var(--dark);padding:5px 5px 5px 14px;border-radius:14px;border:1px solid var(--brd)}
+.h-bal-l{font-size:10px;color:var(--g5)}
+.h-bal-v{font-size:14px;font-weight:700;color:var(--gold);margin-top:1px;cursor:pointer}
+.h-bal-v.pop{animation:balpop .38s ease}
+@keyframes balpop{50%{transform:scale(1.15);color:#ffd580}}
+.h-dep{background:var(--gold);color:#000;padding:8px 16px;border-radius:10px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;transition:background .18s;white-space:nowrap}
+.h-dep:hover{background:#ffd580}
+.h-dep-plus{width:16px;height:16px;background:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:11px;font-weight:900;flex-shrink:0}
+.h-av{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#4b69ff,#8847ff);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:2px solid var(--brd);flex-shrink:0;overflow:hidden}
+.h-out{padding:7px;color:var(--g4);font-size:15px;transition:color .18s}
+.h-out:hover{color:var(--text)}
+.h-login{background:var(--gold);color:#000;padding:8px 16px;border-radius:10px;font-weight:700;font-size:13px;transition:background .18s}
+.h-login:hover{background:#ffd580}
+
+/* MAIN */
+.main{max-width:1400px;margin:0 auto;padding:32px 24px 80px}
+
+/* FILTER BAR */
+.fbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);padding:16px;border-radius:14px;margin-bottom:48px;gap:14px;border:1px solid var(--brd)}
+.f-srch{display:flex;align-items:center;background:var(--bg);border-radius:10px;padding:9px 14px;width:260px;border:1px solid var(--brd);gap:8px}
+.f-srch svg{color:var(--g5);flex-shrink:0}
+.f-srch input{background:none;border:none;outline:none;color:var(--text);font-size:13px;width:100%}
+.f-srch input::placeholder{color:var(--g5)}
+.f-right{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.f-sl-lbl{font-size:12px;color:var(--g4);white-space:nowrap}
+.f-sl-track{width:140px;height:4px;background:#374151;border-radius:999px;position:relative;cursor:pointer}
+.f-sl-fill{position:absolute;left:0;top:0;height:100%;background:var(--gold);width:100%;border-radius:999px}
+.f-sl-thumb{position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:14px;height:14px;background:#fff;border-radius:50%;cursor:grab;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.f-tog-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--g4)}
+.tog{width:40px;height:20px;background:#374151;border-radius:999px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tog.on{background:#22c55e}
+.tog::after{content:'';position:absolute;left:3px;top:50%;transform:translateY(-50%);width:14px;height:14px;background:#fff;border-radius:50%;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tog.on::after{left:23px}
+.f-ico-btn{width:36px;height:36px;background:var(--hov);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--g4);transition:all .18s}
+.f-ico-btn:hover{background:var(--hov2);color:var(--text)}
+
+/* API STATUS */
+.api-status{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:20px;padding:10px 14px;border-radius:10px;border:1px solid}
+.api-status.loading{background:rgba(59,130,246,.07);border-color:rgba(59,130,246,.25);color:#60a5fa}
+.api-status.ok{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.25);color:#4ade80}
+.api-status.err{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.25);color:#f87171}
+.api-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;animation:reddot 1s infinite}
+.api-status.ok .api-dot{background:#4ade80;animation:none}
+.api-status.err .api-dot{background:#f87171;animation:none}
+.api-status.loading .api-dot{background:#60a5fa}
+
+/* PROMO BANNERS */
+.promos{display:flex;gap:16px;margin-bottom:64px;justify-content:center;flex-wrap:wrap}
+.promo-a{width:400px;height:100px;background:linear-gradient(135deg,#7c3aed,#2563eb);border-radius:14px;position:relative;overflow:hidden;display:flex;align-items:center;padding:0 24px;cursor:pointer;transition:transform .2s;flex-shrink:0}
+.promo-a:hover{transform:scale(1.02);box-shadow:0 8px 32px rgba(124,58,237,.3)}
+.promo-a::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top right,rgba(255,255,255,.1),transparent 60%)}
+.promo-a-txt{position:relative;z-index:1}
+.promo-a-day{font-size:11px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:4px}
+.promo-a-title{font-size:24px;font-weight:900;text-transform:uppercase;font-style:italic}
+.promo-a-deco{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:72px;opacity:.55;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(-50%) rotate(-4deg)}50%{transform:translateY(calc(-50% - 8px)) rotate(4deg)}}
+.promo-b{width:400px;height:100px;background:#0a1e06;border-radius:14px;position:relative;overflow:hidden;display:flex;align-items:center;padding:0 24px;cursor:pointer;border:1px solid rgba(34,197,94,.15);transition:transform .2s;flex-shrink:0}
+.promo-b:hover{transform:scale(1.02);box-shadow:0 8px 32px rgba(34,197,94,.14)}
+.promo-b-txt{position:relative;z-index:1}
+.promo-b-title{font-size:20px;font-weight:900;color:#a3e635;text-transform:uppercase;font-style:italic;margin-bottom:4px}
+.promo-b-row{display:flex;align-items:center;gap:8px}
+.promo-b-tag{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.promo-b-pct{font-size:18px;font-weight:900}
+.promo-b-sub{font-size:10px;color:var(--g4);text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+
+/* CATEGORY */
+.cat-sec{margin-bottom:80px}
+.cat-spring{text-align:center;font-size:76px;font-weight:900;text-transform:uppercase;letter-spacing:8px;font-style:italic;background:linear-gradient(180deg,#bbf7d0 0%,#4ade80 40%,#16a34a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 28px rgba(74,222,128,.3));margin-bottom:48px;line-height:1}
+.cat-reg{text-align:center;font-size:28px;font-weight:700;margin-bottom:48px;position:relative}
+.cat-reg::after{content:'';display:block;width:60px;height:3px;background:var(--gold);border-radius:2px;margin:10px auto 0}
+
+/* CASE GRID */
+.cg{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+@media(max-width:1200px){.cg{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){.cg{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.cg{grid-template-columns:repeat(2,1fr)}}
+
+/* CASE CARD */
+.cc{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .28s cubic-bezier(.34,1.56,.64,1);animation:ccin .42s ease both}
+@keyframes ccin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.cc:hover{transform:scale(1.05)}
+.cc-art{width:192px;height:192px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:16px}
+.cc-box{width:140px;height:140px;background:linear-gradient(180deg,var(--hov) 0%,var(--card) 100%);border-radius:20px;border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;transition:box-shadow .3s;position:relative;overflow:hidden}
+.cc:hover .cc-box{box-shadow:0 0 30px rgba(246,200,96,.28)}
+.cc-box::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 50%)}
+.cc-img{width:120px;height:80px;object-fit:contain;transition:transform .32s;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5));position:relative;z-index:1}
+.cc:hover .cc-img{transform:translateY(-6px) scale(1.08)}
+.cc-ico{font-size:60px;transition:transform .32s;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5));line-height:1;position:relative;z-index:1}
+.cc:hover .cc-ico{transform:translateY(-6px) scale(1.1)}
+.cc-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 80%,rgba(246,200,96,.18),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+.cc:hover .cc-glow{opacity:1}
+.cc-name{font-size:16px;font-weight:700;margin-bottom:6px;text-align:center}
+.cc-meta{font-size:12px;color:var(--g4);margin-bottom:14px;text-align:center}
+.cc-btn{background:var(--gold);color:#000;padding:7px 28px;border-radius:999px;font-weight:700;font-size:13px;transition:background .18s}
+.cc:hover .cc-btn{background:#ffd580}
+
+/* RARITY CARD BGs */
+.cc-box.rc{background:linear-gradient(180deg,rgba(239,68,68,.18) 0%,var(--card) 100%);border-color:rgba(239,68,68,.3)}
+.cc-box.rpk{background:linear-gradient(180deg,rgba(236,72,153,.18) 0%,var(--card) 100%);border-color:rgba(236,72,153,.3)}
+.cc-box.rp{background:linear-gradient(180deg,rgba(168,85,247,.18) 0%,var(--card) 100%);border-color:rgba(168,85,247,.3)}
+.cc-box.rb{background:linear-gradient(180deg,rgba(59,130,246,.18) 0%,var(--card) 100%);border-color:rgba(59,130,246,.3)}
+.cc-box.rg{background:linear-gradient(180deg,rgba(246,200,96,.2) 0%,var(--card) 100%);border-color:rgba(246,200,96,.3)}
+
+/* PAGES */
+.page{display:none}
+.page.on{display:block}
+
+/* CASE OPEN */
+.co-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.co-back{display:flex;align-items:center;gap:7px;color:var(--g4);font-weight:500;font-size:14px;transition:color .18s}
+.co-back:hover{color:var(--text)}
+.co-code{display:flex;align-items:center;gap:7px;background:var(--hov);padding:8px 16px;border-radius:12px;font-weight:700;font-size:13px;transition:background .18s}
+.co-code:hover{background:var(--hov2)}
+.co-panel{background:var(--card);border-radius:24px;padding:32px;border:1px solid var(--brd);margin-bottom:48px;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+.co-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:rgba(59,130,246,.08);filter:blur(80px);border-radius:50%;pointer-events:none}
+.co-title{font-size:32px;font-weight:900;font-style:italic;letter-spacing:-1px;margin-bottom:8px;position:relative;z-index:1;text-align:center}
+.co-sub{color:var(--g4);font-size:14px;font-weight:500;margin-bottom:32px;position:relative;z-index:1}
+.co-rou{width:100%;max-width:900px;height:192px;background:var(--bg);border-radius:16px;border:2px solid var(--brd);margin-bottom:32px;position:relative;overflow:hidden;box-shadow:inset 0 2px 8px rgba(0,0,0,.3)}
+.co-needle{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:3px;background:var(--gold);z-index:10;box-shadow:0 0 16px rgba(246,200,96,.8)}
+.co-needle::before{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top:10px solid var(--gold)}
+.co-needle::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom:10px solid var(--gold)}
+.co-track{display:flex;height:100%;align-items:center;position:absolute;left:0;gap:10px;padding:0 5px;will-change:transform}
+.rit{width:150px;height:172px;border-radius:12px;border:1px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;flex-shrink:0;position:relative;overflow:hidden}
+.rit.rc{background:linear-gradient(180deg,rgba(239,68,68,.15),rgba(127,29,29,.2));border-color:rgba(239,68,68,.4)}
+.rit.rpk{background:linear-gradient(180deg,rgba(236,72,153,.15),rgba(131,24,67,.2));border-color:rgba(236,72,153,.4)}
+.rit.rp{background:linear-gradient(180deg,rgba(168,85,247,.15),rgba(76,29,149,.2));border-color:rgba(168,85,247,.4)}
+.rit.rb{background:linear-gradient(180deg,rgba(59,130,246,.15),rgba(30,58,138,.2));border-color:rgba(59,130,246,.4)}
+.rit.rg{background:linear-gradient(180deg,rgba(246,200,96,.15),rgba(120,83,0,.2));border-color:rgba(246,200,96,.4)}
+.rit.rmi{background:linear-gradient(180deg,rgba(107,114,128,.12),rgba(31,41,55,.2));border-color:rgba(107,114,128,.35)}
+.rit-pr{position:absolute;top:6px;right:6px;color:var(--gold);font-weight:700;font-size:11px}
+.rit-img{width:100px;height:65px;object-fit:contain;margin-bottom:6px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+.rit-w{font-size:10px;color:var(--g4);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.rit-s{font-size:11px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.co-ctrl{display:flex;flex-direction:column;align-items:center;gap:20px;position:relative;z-index:1}
+.co-togs{display:flex;gap:12px}
+.co-tog{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:12px;font-size:13px;font-weight:700;border:1px solid;transition:all .18s}
+.co-tog.off{background:var(--card);border-color:var(--brd);color:var(--g5)}
+.co-tog.off:hover{color:var(--text)}
+.co-tog.on{background:var(--hov);border-color:#4b5563;color:var(--text)}
+.co-obtn{background:var(--gold);color:#000;padding:16px 48px;border-radius:16px;font-weight:900;font-size:18px;text-transform:uppercase;letter-spacing:1px;transition:all .2s;box-shadow:0 0 30px rgba(246,200,96,.22);position:relative;overflow:hidden}
+.co-obtn:hover:not(:disabled){transform:scale(1.04);box-shadow:0 0 50px rgba(246,200,96,.44)}
+.co-obtn:disabled{background:var(--hov);color:var(--g5);cursor:not-allowed;box-shadow:none}
+.co-obtn .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%)}
+.co-obtn:hover:not(:disabled) .shine{animation:shimmr 1.5s infinite}
+@keyframes shimmr{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.co-win{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(15,19,31,.92);backdrop-filter:blur(8px);border-radius:24px;opacity:0;pointer-events:none;transition:opacity .4s}
+.co-win.show{opacity:1;pointer-events:all}
+.co-wcard{border-radius:20px;padding:32px;display:flex;flex-direction:column;align-items:center;max-width:380px;width:90%;animation:winpop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes winpop{from{transform:scale(.8) translateY(20px)}to{transform:scale(1) translateY(0)}}
+.co-wcard.rc{background:linear-gradient(180deg,rgba(239,68,68,.12),rgba(127,29,29,.18));border:2px solid rgba(239,68,68,.4)}
+.co-wcard.rpk{background:linear-gradient(180deg,rgba(236,72,153,.12),rgba(131,24,67,.18));border:2px solid rgba(236,72,153,.4)}
+.co-wcard.rp{background:linear-gradient(180deg,rgba(168,85,247,.12),rgba(76,29,149,.18));border:2px solid rgba(168,85,247,.4)}
+.co-wcard.rb{background:linear-gradient(180deg,rgba(59,130,246,.12),rgba(30,58,138,.18));border:2px solid rgba(59,130,246,.4)}
+.co-wcard.rg{background:linear-gradient(180deg,rgba(246,200,96,.12),rgba(120,83,0,.18));border:2px solid rgba(246,200,96,.4)}
+.co-wcard.rmi{background:linear-gradient(180deg,rgba(107,114,128,.12),rgba(31,41,55,.18));border:2px solid rgba(107,114,128,.35)}
+.co-w-img{width:220px;height:145px;object-fit:contain;margin-bottom:16px;filter:drop-shadow(0 4px 24px rgba(0,0,0,.5))}
+.co-w-name{font-size:20px;font-weight:900;text-align:center;margin-bottom:6px}
+.co-w-wear{font-size:12px;color:var(--g4);margin-bottom:6px}
+.co-w-price{font-size:22px;font-weight:700;color:var(--gold);margin-bottom:28px}
+.co-w-btns{display:flex;gap:12px;width:100%}
+.co-w-close{flex:1;background:var(--hov);color:var(--text);padding:12px;border-radius:12px;font-weight:700;font-size:14px;transition:background .18s}
+.co-w-close:hover{background:var(--hov2)}
+.co-w-sell{flex:1;background:var(--gold);color:#000;padding:12px;border-radius:12px;font-weight:700;font-size:14px;transition:background .18s}
+.co-w-sell:hover{background:#ffd580}
+.co-cg{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+@media(max-width:1200px){.co-cg{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:900px){.co-cg{grid-template-columns:repeat(4,1fr)}}
+.co-ci{border-radius:12px;border:1px solid;padding:8px;position:relative;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.co-ci:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.co-ci.rc{background:linear-gradient(180deg,rgba(239,68,68,.1),rgba(127,29,29,.15));border-color:rgba(239,68,68,.35)}
+.co-ci.rpk{background:linear-gradient(180deg,rgba(236,72,153,.1),rgba(131,24,67,.15));border-color:rgba(236,72,153,.35)}
+.co-ci.rp{background:linear-gradient(180deg,rgba(168,85,247,.1),rgba(76,29,149,.15));border-color:rgba(168,85,247,.35)}
+.co-ci.rb{background:linear-gradient(180deg,rgba(59,130,246,.1),rgba(30,58,138,.15));border-color:rgba(59,130,246,.35)}
+.co-ci.rg{background:linear-gradient(180deg,rgba(246,200,96,.1),rgba(120,83,0,.15));border-color:rgba(246,200,96,.35)}
+.co-ci.rmi{background:linear-gradient(180deg,rgba(107,114,128,.1),rgba(31,41,55,.15));border-color:rgba(107,114,128,.3)}
+.co-ci-pr{position:absolute;top:5px;right:5px;color:var(--gold);font-weight:700;font-size:10px}
+.co-ci-img{width:100%;height:54px;object-fit:contain;margin-bottom:5px}
+.co-ci-w{font-size:9px;color:var(--g4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.co-ci-s{font-size:10px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+
+/* UPGRADES */
+.up-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:28px;align-items:start}
+@media(max-width:1100px){.up-grid{grid-template-columns:1fr}}
+.up-panel{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--brd);height:620px;display:flex;flex-direction:column}
+.up-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.up-pt{font-weight:700;font-size:15px}
+.up-pv{color:var(--gold);font-weight:700}
+.up-sort{display:flex;align-items:center;gap:6px;background:var(--bg);padding:8px 12px;border-radius:10px;border:1px solid var(--brd);cursor:pointer;font-size:12px;margin-bottom:12px}
+.up-sort .lbl{color:var(--g4)}
+.up-sort .val{flex:1;font-weight:500}
+.up-srch{display:flex;align-items:center;gap:7px;background:var(--bg);padding:8px 12px;border-radius:10px;border:1px solid var(--brd);margin-bottom:12px}
+.up-srch input{background:none;border:none;outline:none;font-size:12px;color:var(--text);width:100%}
+.up-srch input::placeholder{color:var(--g5)}
+.up-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.up-sel{font-size:12px;color:var(--g4);transition:color .18s}
+.up-sel:hover{color:var(--text)}
+.up-items{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding-right:2px}
+.up-item{background:linear-gradient(180deg,rgba(107,114,128,.08),rgba(17,24,39,.3));border:1px solid rgba(107,114,128,.2);border-radius:12px;padding:8px;cursor:pointer;position:relative;transition:border-color .18s}
+.up-item:hover{border-color:rgba(107,114,128,.5)}
+.up-item.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.up-item-pr{position:absolute;top:5px;right:5px;color:var(--gold);font-weight:700;font-size:10px}
+.up-item-img{width:100%;height:54px;object-fit:contain;margin-bottom:5px}
+.up-item-w{font-size:9px;color:var(--g4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.up-item-n{font-size:10px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--g5);font-size:13px;grid-column:1/-1}
+.up-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;min-width:280px}
+.up-mults{display:flex;gap:5px;background:var(--card);padding:5px;border-radius:12px;border:1px solid var(--brd)}
+.up-mult{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:700;color:var(--g5);cursor:pointer;transition:all .18s}
+.up-mult:hover{color:var(--text)}
+.up-mult.on{background:var(--hov);color:var(--text)}
+.up-circ{position:relative;width:220px;height:220px}
+.up-circ svg{width:100%;height:100%;transform:rotate(-90deg)}
+.up-cbg{fill:none;stroke:var(--brd);stroke-width:10}
+.up-cf{fill:none;stroke:var(--gold);stroke-width:10;stroke-linecap:round;transition:stroke-dasharray 1.1s cubic-bezier(.4,0,.2,1)}
+.up-ctxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.up-cpct{font-size:36px;font-weight:900}
+.up-clbl{font-size:12px;color:var(--g4);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.up-ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:16px;height:20px;background:#fff;clip-path:polygon(50% 100%,0 0,100% 0)}
+.up-btn{width:240px;background:var(--gold);color:#000;padding:15px;border-radius:14px;font-weight:900;font-size:17px;text-transform:uppercase;letter-spacing:1px;transition:all .2s;box-shadow:0 0 22px rgba(246,200,96,.22)}
+.up-btn:hover{background:#ffd580;transform:scale(1.03)}
+
+/* PROFILE */
+.pr-grid{display:grid;grid-template-columns:3fr 5fr 4fr;gap:22px;margin-bottom:28px}
+@media(max-width:1100px){.pr-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.pr-grid{grid-template-columns:1fr}}
+.prcard{background:var(--card);border-radius:20px;border:1px solid var(--brd);padding:22px}
+.pr-av-wrap{display:flex;flex-direction:column;align-items:center}
+.pr-av{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#4b69ff,#8847ff);border:4px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:14px}
+.pr-uname{font-size:17px;font-weight:700;margin-bottom:10px}
+.pr-socs{display:flex;gap:8px;margin-bottom:20px}
+.pr-soc{width:32px;height:32px;background:var(--hov);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;transition:background .18s}
+.pr-soc:hover{background:var(--hov2)}
+.pr-out-btn{width:100%;padding:10px;border-radius:12px;background:var(--hov);color:var(--g4);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .18s}
+.pr-out-btn:hover{background:var(--hov2);color:var(--text)}
+.pr-bal-row{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pr-stat-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.pr-stat-ico{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-size:12px}
+.pr-stat-v{font-weight:700;font-size:13px}
+.pr-stat-l{font-size:9px;color:var(--g5);text-transform:uppercase;margin-top:1px}
+.pr-tl-head{font-size:16px;font-weight:700;margin-bottom:4px}
+.pr-tl-sub{font-size:11px;color:var(--g4);text-decoration:underline;cursor:pointer;margin-bottom:14px;display:block}
+.pr-tl-row{display:flex;gap:8px}
+.pr-tl-in{flex:1;background:var(--bg);border:1px solid var(--brd);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--g4);outline:none;font-family:inherit}
+.pr-tl-copy{width:40px;height:40px;background:var(--red);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;transition:background .18s;flex-shrink:0}
+.pr-tl-copy:hover{background:#dc2626}
+.pr-partner{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:14px;margin-top:12px}
+.pr-partner-l{display:flex;align-items:center;gap:10px}
+.pr-partner-ico{width:40px;height:40px;background:var(--hov);border-radius:10px}
+.pr-partner-title{font-weight:700;font-size:14px}
+.pr-partner-btn{display:flex;align-items:center;gap:5px;background:var(--hov);padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;transition:background .18s}
+.pr-partner-btn:hover{background:var(--hov2)}
+.pr-tg{background:linear-gradient(135deg,#1d4ed8,#2563eb);border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:opacity .18s}
+.pr-tg:hover{opacity:.92}
+.pr-tg-left{display:flex;align-items:center;gap:10px}
+.pr-tg-ico{width:40px;height:40px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.pr-tg-t{font-weight:700;font-size:14px}
+.pr-tg-s{font-size:12px;color:rgba(255,255,255,.7)}
+.pr-tg-s span{color:var(--gold);font-weight:700}
+.pr-tg-btn{background:#fff;color:#1d4ed8;padding:7px 14px;border-radius:10px;font-size:12px;font-weight:700;flex-shrink:0}
+.pr-fb{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:14px;display:flex;height:100px;margin-bottom:14px}
+.pr-fav{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.pr-fav-l{font-size:10px;color:var(--g4);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
+.pr-fav-n{font-weight:700;font-size:13px;margin:4px 0}
+.pr-fav-btn{background:#fff;color:#000;padding:4px 12px;border-radius:7px;font-size:11px;font-weight:700;width:fit-content;transition:background .18s}
+.pr-fav-btn:hover{background:#e5e7eb}
+.pr-div{width:1px;background:var(--brd);margin:0 14px}
+.pr-best{flex:1;text-align:right;display:flex;flex-direction:column;justify-content:space-between}
+.pr-best-l{font-size:10px;color:var(--g4);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
+.pr-best-p{color:var(--gold);font-weight:700;font-size:13px;margin-top:4px}
+.pr-best-w{font-size:11px;font-weight:600}
+.pr-best-s{font-size:10px;color:var(--g5)}
+.inv-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+.inv-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.inv-tab{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;color:var(--g4);transition:all .18s}
+.inv-tab:hover{background:var(--hov);color:var(--text)}
+.inv-tab.on{background:var(--hov);color:var(--text)}
+.inv-tab-n{background:var(--hov2);color:var(--g4);font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px}
+.inv-tab.on .inv-tab-n{background:#fff;color:#000}
+.inv-right{display:flex;align-items:center;gap:14px}
+.inv-avail{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--g4)}
+.inv-sall{display:flex;align-items:center;gap:6px;background:var(--lime);color:#000;padding:8px 18px;border-radius:10px;font-weight:700;font-size:13px;transition:background .18s}
+.inv-sall:hover{background:#bef264}
+.inv-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;min-height:180px}
+@media(max-width:1200px){.inv-grid{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:900px){.inv-grid{grid-template-columns:repeat(4,1fr)}}
+.inv-item{background:linear-gradient(180deg,rgba(107,114,128,.08),rgba(17,24,39,.3));border:1px solid rgba(107,114,128,.22);border-radius:12px;padding:8px;position:relative;cursor:pointer;transition:transform .18s}
+.inv-item:hover{transform:translateY(-3px)}
+.inv-item-pr{position:absolute;top:5px;right:5px;color:var(--gold);font-weight:700;font-size:10px}
+.inv-item-img{width:100%;height:58px;object-fit:contain;margin-bottom:5px}
+.inv-item-q{position:absolute;bottom:40px;left:5px;background:var(--hov);font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--brd)}
+.inv-item-w{font-size:10px;color:var(--g4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:10px}
+.inv-item-n{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-acts{position:absolute;bottom:5px;right:5px;display:flex;gap:3px;opacity:0;transition:opacity .15s}
+.inv-item:hover .inv-acts{opacity:1}
+.inv-ab{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.inv-ab-sell{background:var(--lime);color:#000}
+.inv-ab-dl{background:#fff;color:#000}
+
+/* BATTLES */
+.bt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px}
+.bt-title{font-size:22px;font-weight:700}
+.bt-acts{display:flex;gap:10px}
+.bt-hist{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--brd);padding:8px 14px;border-radius:12px;font-weight:700;font-size:13px;transition:background .18s}
+.bt-hist:hover{background:var(--brd)}
+.bt-create{display:flex;align-items:center;gap:7px;background:var(--gold);color:#000;padding:8px 18px;border-radius:12px;font-weight:700;font-size:13px;transition:background .18s}
+.bt-create:hover{background:#ffd580}
+.bt-filters{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.bt-filt{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--brd);padding:8px 12px;border-radius:10px;font-size:12px;cursor:pointer;transition:background .18s}
+.bt-filt:hover{background:var(--brd)}
+.bt-filt .lbl{color:var(--g4)}
+.bt-list{display:flex;flex-direction:column;gap:12px}
+.bt-row{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;transition:border-color .18s;cursor:pointer}
+.bt-row:hover{border-color:#4b5563}
+.bt-players{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.bt-pl{width:48px;height:48px;border-radius:12px;flex-shrink:0}
+.bt-pl-f{background:var(--hov);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px}
+.bt-pl-e{background:var(--bg);border:2px dashed var(--brd);display:flex;align-items:center;justify-content:center;color:var(--g5);font-size:20px}
+.bt-vs{font-weight:700;color:var(--g5);padding:0 4px;font-size:13px}
+.bt-cases{flex:1;display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.bt-case{width:64px;height:64px;background:linear-gradient(180deg,rgba(107,114,128,.08),rgba(17,24,39,.3));border:1px solid rgba(107,114,128,.22);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.bt-case img{width:52px;height:34px;object-fit:contain}
+.bt-case-n{position:absolute;top:-8px;right:-8px;background:var(--hov);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--brd)}
+.bt-info{display:flex;align-items:center;gap:20px;flex-shrink:0}
+.bt-wait-lbl{font-size:10px;color:var(--g4);text-transform:uppercase;font-weight:700;margin-bottom:2px}
+.bt-wait-price{color:var(--gold);font-weight:700;font-size:18px}
+.bt-watch{display:flex;align-items:center;gap:7px;background:var(--hov);padding:10px 18px;border-radius:12px;font-weight:700;font-size:13px;transition:background .18s;flex-shrink:0}
+.bt-watch:hover{background:var(--hov2)}
+
+/* FOOTER STATS */
+.fst{background:var(--card);border:1px solid var(--brd);border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-around;align-items:center;gap:24px;margin-top:48px}
+.fs-item{display:flex;align-items:center;gap:14px}
+.fs-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.fs-v{font-size:24px;font-weight:900}
+.fs-l{font-size:10px;color:var(--g5);text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-top:2px}
+
+/* MODALS */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.mbg.open{opacity:1;pointer-events:all}
+.mbox{background:var(--card);border:1px solid var(--brd);border-radius:22px;width:440px;max-width:92vw;transform:translateY(18px) scale(.97);transition:transform .44s cubic-bezier(.34,1.56,.64,1)}
+.mbg.open .mbox{transform:none}
+.mstripe{height:3px;background:linear-gradient(90deg,#8847ff,var(--red),var(--gold));border-radius:22px 22px 0 0}
+.mbody{padding:28px}
+.mtitle{font-size:20px;font-weight:700;margin-bottom:18px}
+.minput{width:100%;background:var(--bg);border:1px solid var(--brd);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--text);outline:none;transition:border-color .2s;font-family:inherit;margin-bottom:12px}
+.minput:focus{border-color:rgba(246,200,96,.5)}
+.mbonus{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.18);border-radius:10px;padding:10px;font-size:12px;color:#22c55e;text-align:center;margin-bottom:14px}
+.mbtn-steam{width:100%;background:linear-gradient(135deg,#1b2838,#2a475e);border:1px solid rgba(94,152,217,.22);border-radius:14px;padding:14px;font-size:14px;font-weight:700;color:#c6d4df;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s;margin-bottom:10px}
+.mbtn-steam:hover{background:linear-gradient(135deg,#243447,#335c73)}
+.mskip{text-align:center;font-size:12px;color:var(--g4);cursor:pointer;text-decoration:underline}
+.mskip:hover{color:var(--text)}
+
+/* DEPOSIT */
+.dep-layout{display:grid;grid-template-columns:1fr 360px;gap:24px}
+@media(max-width:900px){.dep-layout{grid-template-columns:1fr}}
+.dep-tabs{background:var(--card);border-radius:14px;padding:8px;border:1px solid var(--brd);display:flex;flex-wrap:wrap;gap:4px;margin-bottom:28px}
+.dep-tab{padding:8px 16px;border-radius:10px;font-size:13px;font-weight:500;color:var(--g4);transition:all .18s}
+.dep-tab:hover{background:var(--brd);color:var(--text)}
+.dep-tab.on{background:var(--hov);color:var(--text)}
+.dep-section h2{font-size:17px;font-weight:700;margin-bottom:16px}
+.dep-methods{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px}
+@media(max-width:900px){.dep-methods{grid-template-columns:repeat(3,1fr)}}
+.dep-method{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:14px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color .18s;gap:4px}
+.dep-method:hover{border-color:#4b5563}
+.dep-method.sel{border-color:var(--red);border-width:2px}
+.dep-method-tag{position:absolute;top:6px;right:6px;background:var(--hov);font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px}
+.dep-method.sel .dep-method-tag{background:var(--red);border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0;font-size:10px}
+.dep-method-lbl{font-size:13px;font-weight:700;font-style:italic}
+.dep-method-sub{font-size:10px;color:var(--g5)}
+.dep-right-card{background:var(--card);border-radius:20px;border:1px solid var(--brd);padding:22px;position:sticky;top:88px}
+.dep-promo{background:var(--hov);border-radius:14px;padding:16px;margin-bottom:22px;position:relative;overflow:hidden}
+.dep-promo-deco{position:absolute;right:-10px;top:-10px;font-size:72px;opacity:.06;font-weight:900}
+.dep-promo h3{font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.dep-promo h3 span{color:var(--gold)}
+.dep-promo-row{display:flex;gap:8px}
+.dep-promo-in{flex:1;background:var(--bg);border:1px solid var(--brd);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--text);outline:none;font-family:inherit}
+.dep-promo-btn{background:var(--brd);color:var(--g4);padding:0 14px;border-radius:10px;font-size:12px;font-weight:600;transition:all .18s}
+.dep-promo-btn:hover{background:var(--hov2);color:var(--text)}
+.dep-sel-method{background:var(--bg);border:1px solid var(--brd);border-radius:14px;padding:14px;margin-bottom:22px;display:flex;align-items:center;gap:14px}
+.dep-sel-ico{width:48px;height:48px;background:var(--hov);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;font-style:italic;flex-shrink:0}
+.dep-sel-lbl{font-size:11px;color:var(--g4)}
+.dep-sel-name{font-weight:700}
+.dep-amounts h3{font-size:14px;font-weight:700;margin-bottom:12px}
+.dep-amts-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.dep-amt{background:var(--bg);border:1px solid var(--brd);border-radius:12px;padding:12px;font-size:14px;font-weight:700;text-align:center;transition:all .18s}
+.dep-amt:hover{background:rgba(246,200,96,.08);border-color:rgba(246,200,96,.28);color:var(--gold)}
+.dep-custom{display:flex;gap:8px;margin-bottom:6px}
+.dep-custom-in{flex:1;background:var(--bg);border:1px solid var(--brd);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--text);outline:none;font-family:inherit}
+.dep-custom-in:focus{border-color:rgba(246,200,96,.5)}
+.dep-custom-ok{background:var(--gold);color:#000;border-radius:12px;padding:0 20px;font-weight:700;font-size:13px;transition:background .18s}
+.dep-custom-ok:hover{background:#ffd580}
+.dep-hint{font-size:11px;color:var(--g5);text-align:center;margin-top:4px}
+
+/* TOASTS */
+#tw{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:900;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:420px}
+.toast{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;opacity:0;transform:translateY(10px);transition:all .38s cubic-bezier(.34,1.56,.64,1);width:100%;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:none}
+.toast.ok{border-color:rgba(34,197,94,.28);background:rgba(34,197,94,.09);color:#4ade80}
+.toast.err{border-color:rgba(239,68,68,.28);background:rgba(239,68,68,.09);color:#f87171}
+.toast.gold{border-color:rgba(246,200,96,.28);background:rgba(246,200,96,.09);color:var(--gold)}
+.conf{position:fixed;pointer-events:none;z-index:9999;animation:cfall linear forwards}
+@keyframes cfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo"><span class="r">SKIN</span>MEAT</div>
+  <div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div>
+  <div class="ld-txt" id="ldTxt">Загрузка скинов и цен...</div>
+  <div class="ld-stats">
+    <div class="ld-stat"><div class="ld-stat-v" id="ldSkins">0</div><div class="ld-stat-l">скинов загружено</div></div>
+    <div class="ld-stat"><div class="ld-stat-v" id="ldPrices">0</div><div class="ld-stat-l">цен загружено</div></div>
+  </div>
+</div>
+
+<!-- LIVE FEED -->
+<div id="lf">
+  <div class="lf-pin lf-live-pin"><div class="lf-dot"></div><div class="lf-lbl">Live</div></div>
+  <div class="lf-pin lf-best-pin"><span style="font-size:16px;margin-bottom:3px">⭐</span><div class="lf-lbl">Best</div></div>
+  <div class="lf-scroll"><div class="lf-track" id="lfTrack">
+    <div class="lf-item rb" style="justify-content:center;color:var(--g4)">Загрузка...</div>
+  </div></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="h-left">
+    <div class="logo" onclick="nav('home')"><span class="r">SKIN</span><span>MEAT</span></div>
+    <div class="h-on">
+      <div class="h-on-dot"></div>
+      <div><div class="h-on-v" id="onlineCnt">480</div><div class="h-on-l">онлайн</div></div>
+    </div>
+    <nav>
+      <button class="nb on" id="nb-home" onclick="nav('home')">🏠 Главная</button>
+      <button class="nb" id="nb-lb" onclick="nav('lb')">🏆 Лидерборд</button>
+      <button class="nb" id="nb-gw" onclick="nav('gw')">🎁 Розыгрыши</button>
+      <button class="nb" id="nb-up" onclick="nav('up')">📈 Апгрейды</button>
+      <button class="nb" id="nb-bt" onclick="nav('bt')">⚔️ Кейс батл <span class="nb-cnt">17</span></button>
+    </nav>
+  </div>
+  <div class="h-right">
+    <div class="h-tools">
+      <button>💬</button>
+      <div class="h-lang"><div class="flag"></div><span style="color:var(--text);font-size:12px;font-weight:700">RU</span><span style="color:var(--g5);font-size:12px">₽</span><span>▾</span></div>
+      <button>🔔</button><button>⚙️</button>
+    </div>
+    <div id="hUser" class="h-user">
+      <div onclick="nav('pr')" style="cursor:pointer">
+        <div class="h-bal-l">Баланс</div>
+        <div class="h-bal-v" id="balEl">₽500.00</div>
+      </div>
+      <button class="h-dep" onclick="nav('dep')">Пополнить<div class="h-dep-plus">+</div></button>
+      <div class="h-av" onclick="nav('pr')">👤</div>
+      <button class="h-out" onclick="doLogout()">🚪</button>
+    </div>
+    <div id="hLogin" style="display:none">
+      <button class="h-login" onclick="openSteam()">🎮 Войти</button>
+    </div>
+  </div>
+</header>
+
+<!-- HOME -->
+<div id="page-home" class="page on">
+<div class="main">
+  <div class="fbar">
+    <div class="f-srch">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="srchIn" type="text" placeholder="Поиск кейсов" oninput="renderCases()">
+    </div>
+    <div class="f-right">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="f-sl-lbl">₽0</span>
+        <div class="f-sl-track" id="slTrack" onmousedown="startSlide(event)">
+          <div class="f-sl-fill" id="slFill"></div>
+          <div class="f-sl-thumb" id="slThumb"></div>
+        </div>
+        <span class="f-sl-lbl" id="slMax">₽17 630</span>
+      </div>
+      <div class="f-tog-row"><span>Доступно мне</span><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span style="font-size:12px;color:var(--g4)">Сортировка:</span>
+        <select id="sortSel" onchange="renderCases()" style="background:var(--hov);border:1px solid var(--brd);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--text);outline:none">
+          <option value="def">По умолчанию</option>
+          <option value="asc">Дешевле</option>
+          <option value="desc">Дороже</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div id="apiStatus" class="api-status loading"><div class="api-dot"></div><span id="apiTxt">Подключение к API скинов и цен...</span></div>
+  <div class="promos">
+    <div class="promo-a" onclick="openSteam()">
+      <div class="promo-a-txt"><div class="promo-a-day">День 1/7</div><div class="promo-a-title">Бонус Кейс</div></div>
+      <div class="promo-a-deco">🎂</div>
+    </div>
+    <div class="promo-b" onclick="showToast('+₽500 промо активирован!','ok');addBal(500)">
+      <div class="promo-b-txt">
+        <div class="promo-b-title">Лутай промо</div>
+        <div class="promo-b-row"><span class="promo-b-tag">MAR</span><span class="promo-b-pct">+21%</span></div>
+        <div class="promo-b-sub">К депозиту</div>
+      </div>
+    </div>
+  </div>
+  <div id="caseSections"></div>
+  <div class="fst">
+    <div class="fs-item"><div class="fs-ico" style="background:rgba(239,68,68,.15)">📦</div><div><div class="fs-v" id="fs1">83 100 913</div><div class="fs-l">Открыто кейсов</div></div></div>
+    <div class="fs-item"><div class="fs-ico" style="background:rgba(251,146,60,.15)">👥</div><div><div class="fs-v">394 464</div><div class="fs-l">Пользователей</div></div></div>
+    <div class="fs-item"><div class="fs-ico" style="background:rgba(239,68,68,.15)">⚔️</div><div><div class="fs-v">173 721</div><div class="fs-l">Кейс батлов</div></div></div>
+    <div class="fs-item"><div class="fs-ico" style="background:rgba(239,68,68,.15)">📈</div><div><div class="fs-v">10 238 929</div><div class="fs-l">Апгрейдов</div></div></div>
+  </div>
+</div>
+</div>
+
+<!-- CASE OPEN -->
+<div id="page-case" class="page">
+<div class="main">
+  <div class="co-head">
+    <button class="co-back" onclick="nav('home')">◀ Назад</button>
+    <button class="co-code">🎁 Бонус код</button>
+  </div>
+  <div class="co-panel">
+    <div class="co-glow"></div>
+    <div class="co-title" id="coTitle">КЕЙС</div>
+    <div class="co-sub" id="coSub">Откройте кейс и получите редкие скины</div>
+    <div class="co-rou"><div class="co-needle"></div><div class="co-track" id="coTrack"></div></div>
+    <div class="co-ctrl">
+      <div class="co-togs">
+        <button class="co-tog off" id="btnFast" onclick="toggleFast()">⏩ Быстро</button>
+        <button class="co-tog off" id="btnDemo" onclick="toggleDemo()">▶ Демо</button>
+      </div>
+      <button class="co-obtn" id="coOpenBtn" onclick="openCase()">
+        <span id="coOpenTxt">Открыть за ₽<span id="coPrice">0</span></span>
+        <div class="shine"></div>
+      </button>
+    </div>
+    <div class="co-win" id="coWin">
+      <div class="co-wcard" id="coWcard">
+        <img class="co-w-img" id="coWimg" src="" alt="">
+        <div class="co-w-name" id="coWname">–</div>
+        <div class="co-w-wear" id="coWwear"></div>
+        <div class="co-w-price" id="coWprice">₽0</div>
+        <div class="co-w-btns">
+          <button class="co-w-close" onclick="closeWin()">Закрыть</button>
+          <button class="co-w-sell" onclick="sellWin()">Продать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+    <h2 style="font-size:22px;font-weight:700">Содержимое кейса</h2>
+    <span style="color:var(--g4)" id="coCount">–</span>
+  </div>
+  <div class="co-cg" id="coCG"></div>
+</div>
+</div>
+
+<!-- UPGRADES -->
+<div id="page-up" class="page">
+<div class="main">
+  <h1 style="font-size:22px;font-weight:700;margin-bottom:24px">Апгрейды</h1>
+  <div class="up-grid">
+    <div class="up-panel">
+      <div class="up-ph"><span class="up-pt">Ваши предметы</span><span class="up-pv" id="upMyVal">₽0.00</span></div>
+      <div class="up-row">
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--g4)"><span>Доступно мне</span><div class="tog on" style="width:32px;height:16px"></div></div>
+        <button class="up-sel" onclick="selAllMy()">Выбрать все</button>
+      </div>
+      <div class="up-sort"><span class="lbl">Сортировка</span><span class="val">Сначала дешевые</span><span style="color:var(--g4)">▾</span></div>
+      <div class="up-items" id="upMy"><div class="up-empty">Нет предметов в инвентаре</div></div>
+    </div>
+    <div class="up-center">
+      <div class="up-mults" id="upMults"></div>
+      <div class="up-circ">
+        <svg viewBox="0 0 100 100"><circle class="up-cbg" cx="50" cy="50" r="40"/><circle class="up-cf" id="upCF" cx="50" cy="50" r="40" stroke-dasharray="25.12 226.08"/></svg>
+        <div class="up-ptr"></div>
+        <div class="up-ctxt"><span class="up-cpct" id="upPct">10%</span><span class="up-clbl">Шанс</span></div>
+      </div>
+      <button class="up-btn" onclick="doUpgrade()">Апгрейднуть</button>
+    </div>
+    <div class="up-panel">
+      <div class="up-ph"><span class="up-pt">Предметы из магазина</span><span class="up-pv" id="upStoreVal">₽0.00</span></div>
+      <div class="up-srch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--g5)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Поиск по имени..." id="upStoreSrch" oninput="filterUpStore()"></div>
+      <div class="up-sort"><span class="lbl">Сортировка</span><span class="val">Цена: убывание</span><span style="color:var(--g4)">▾</span></div>
+      <div class="up-items" id="upStore"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div id="page-pr" class="page">
+<div class="main">
+  <h1 style="font-size:22px;font-weight:700;margin-bottom:24px">Профиль</h1>
+  <div class="pr-grid">
+    <div>
+      <div class="prcard" style="margin-bottom:14px">
+        <div class="pr-av-wrap">
+          <div class="pr-av">👤</div>
+          <div class="pr-uname" id="prUname">Гость</div>
+          <div class="pr-socs"><button class="pr-soc">S</button></div>
+          <button class="pr-out-btn" onclick="doLogout()">🚪 Выйти</button>
+        </div>
+      </div>
+      <div class="pr-bal-row">
+        <div><div style="font-size:11px;color:var(--g5);margin-bottom:4px">Ваш баланс</div><div style="font-size:18px;font-weight:700;color:var(--gold)" id="prBal">₽500.00</div></div>
+        <button class="h-dep" onclick="nav('dep')">Пополнить<div class="h-dep-plus">+</div></button>
+      </div>
+      <div class="prcard">
+        <div class="pr-stat-g">
+          <div><div class="pr-stat-ico" style="background:rgba(239,68,68,.15)">📦</div><div class="pr-stat-v" id="prStatCases">0</div><div class="pr-stat-l">Кейсов</div></div>
+          <div><div class="pr-stat-ico" style="background:rgba(59,130,246,.15)">⬇</div><div class="pr-stat-v" id="prStatWith">0</div><div class="pr-stat-l">Выведено</div></div>
+          <div><div class="pr-stat-ico" style="background:rgba(168,85,247,.15)">📈</div><div class="pr-stat-v" id="prStatUp">0</div><div class="pr-stat-l">Апгрейды</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="prcard" style="height:160px;position:relative;overflow:hidden;margin-bottom:14px">
+        <div style="position:absolute;right:0;top:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(239,68,68,.06));pointer-events:none"></div>
+        <div class="pr-tl-head">Трейд ссылка</div>
+        <a class="pr-tl-sub" href="#" onclick="return false">Как получить трейд ссылку?</a>
+        <div class="pr-tl-row">
+          <input class="pr-tl-in" type="text" value="https://steamcommunity.com/tradeoffer/new/..." readonly>
+          <button class="pr-tl-copy" onclick="showToast('📋 Скопировано!','ok')">✓</button>
+        </div>
+      </div>
+      <div class="pr-partner">
+        <div class="pr-partner-l"><div class="pr-partner-ico"></div><span class="pr-partner-title">Партнерка</span></div>
+        <button class="pr-partner-btn">ПЕРЕЙТИ ›</button>
+      </div>
+    </div>
+    <div>
+      <div class="pr-fb">
+        <div class="pr-fav"><div class="pr-fav-l">Любимый кейс</div><div class="pr-fav-n" id="prFavCase">—</div><button class="pr-fav-btn" onclick="nav('home')">Открыть</button></div>
+        <div class="pr-div"></div>
+        <div class="pr-best">
+          <div class="pr-best-l">Лучший дроп</div>
+          <div class="pr-best-p" id="prBestP">—</div>
+          <div class="pr-best-w" id="prBestW"></div>
+          <div class="pr-best-s" id="prBestS"></div>
+        </div>
+      </div>
+      <div class="pr-tg" onclick="showToast('📱 Telegram бонус!','ok')">
+        <div class="pr-tg-left"><div class="pr-tg-ico">TG</div><div><div class="pr-tg-t">Телеграм бонус</div><div class="pr-tg-s">Получите <span>₽40.07</span> бонус</div></div></div>
+        <button class="pr-tg-btn">Получить 🎁</button>
+      </div>
+    </div>
+  </div>
+  <div class="prcard">
+    <div class="inv-head">
+      <div class="inv-tabs">
+        <button class="inv-tab on" onclick="setInvTab(this)">🛒 Предметы <span class="inv-tab-n" id="invN">0</span></button>
+        <button class="inv-tab" onclick="setInvTab(this)">📈 Апгрейды <span class="inv-tab-n" id="invUpN">0</span></button>
+        <button class="inv-tab" onclick="setInvTab(this)">⚔️ Батлы <span class="inv-tab-n">0</span></button>
+      </div>
+      <div class="inv-right">
+        <div class="inv-avail"><span>Доступно мне</span><div class="tog on" style="width:32px;height:16px"></div></div>
+        <button class="inv-sall" onclick="sellAll()">🛒 Продать все</button>
+      </div>
+    </div>
+    <div class="inv-grid" id="invGrid">
+      <div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;height:160px;color:var(--g5)">Инвентарь пуст — откройте кейс!</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- BATTLES -->
+<div id="page-bt" class="page">
+<div class="main">
+  <div class="bt-head">
+    <h1 class="bt-title">Кейс батлы</h1>
+    <div class="bt-acts">
+      <button class="bt-hist">🕐 История</button>
+      <button class="bt-create" onclick="showToast('⚔️ Создание батла скоро!','gold')">+ Создать батл</button>
+    </div>
+  </div>
+  <div class="bt-filters">
+    <div class="bt-filt"><span class="lbl">Сортировка</span><span>Сначала новые</span><span style="color:var(--g4)">▾</span></div>
+    <div class="bt-filt"><span class="lbl">Игроков</span><span>Все</span><span style="color:var(--g4)">▾</span></div>
+  </div>
+  <div class="bt-list" id="btList"></div>
+</div>
+</div>
+
+<!-- DEPOSIT -->
+<div id="page-dep" class="page">
+<div class="main">
+  <h1 style="font-size:22px;font-weight:700;margin-bottom:24px">Пополнение</h1>
+  <div class="dep-layout">
+    <div>
+      <div class="dep-tabs" id="depTabs"></div>
+      <div id="depSections"></div>
+    </div>
+    <div>
+      <div class="dep-right-card">
+        <div class="dep-promo"><div class="dep-promo-deco">%</div><h3><span>🎫</span> Промокод</h3><div class="dep-promo-row"><input class="dep-promo-in" type="text" placeholder="Введите промокод"><button class="dep-promo-btn">Применить ✓</button></div></div>
+        <div class="dep-sel-method"><div class="dep-sel-ico" id="depSelIco">СБП</div><div><div class="dep-sel-lbl">Способ оплаты</div><div class="dep-sel-name" id="depSelName">SBP</div></div></div>
+        <div class="dep-amounts">
+          <h3>Введите сумму</h3>
+          <div class="dep-amts-g" id="depAmtsG"></div>
+          <div class="dep-custom"><input class="dep-custom-in" id="depCusIn" type="number" placeholder="Своя сумма..."><button class="dep-custom-ok" onclick="depCus()">OK</button></div>
+          <div class="dep-hint">Минимум ₽50 • +21% бонус в марте</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="page-lb" class="page">
+<div class="main" style="max-width:1000px">
+  <h1 style="font-size:28px;font-weight:700;text-align:center;margin-bottom:28px">Лидерборд</h1>
+  <div style="display:flex;justify-content:center;margin-bottom:40px">
+    <div style="display:flex;gap:4px;background:var(--card);padding:5px;border-radius:12px;border:1px solid var(--brd)">
+      <button style="padding:8px 24px;border-radius:9px;font-size:13px;font-weight:700;background:var(--hov);color:var(--text)">Ежедневный</button>
+      <button style="padding:8px 24px;border-radius:9px;font-size:13px;font-weight:700;color:var(--g5)">Еженедельный</button>
+      <button style="padding:8px 24px;border-radius:9px;font-size:13px;font-weight:700;color:var(--g5)">Ежемесячный</button>
+    </div>
+  </div>
+  <div id="lbPodium" style="display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-bottom:48px;height:240px"></div>
+  <div id="lbList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
+</div>
+
+<!-- GIVEAWAYS -->
+<div id="page-gw" class="page">
+<div class="main">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px">
+    <h1 style="font-size:22px;font-weight:700">Розыгрыши</h1>
+    <div style="display:flex;gap:4px;background:var(--card);padding:5px;border-radius:12px;border:1px solid var(--brd)">
+      <button style="padding:8px 24px;border-radius:9px;font-size:13px;font-weight:700;background:var(--hov);color:var(--text)">Активные</button>
+      <button style="padding:8px 24px;border-radius:9px;font-size:13px;font-weight:700;color:var(--g5)">Завершенные</button>
+    </div>
+  </div>
+  <div id="gwGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px"></div>
+</div>
+</div>
+
+<!-- STEAM MODAL -->
+<div class="mbg" id="mSteam">
+  <div class="mbox"><div class="mstripe"></div><div class="mbody">
+    <div style="text-align:center;font-size:52px;margin-bottom:12px">🎮</div>
+    <div class="mtitle" style="text-align:center">Войти через Steam</div>
+    <div class="mbonus">🎁 Бонус при регистрации: +₽500</div>
+    <input class="minput" id="steamNick" placeholder="Ваш Steam никнейм" maxlength="32">
+    <button class="mbtn-steam" onclick="doLogin()">♨️ Войти через Steam</button>
+    <div class="mskip" onclick="closeMod('mSteam')">Пропустить →</div>
+  </div></div>
+</div>
+
+<div id="tw"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  RARITIES & HELPERS
+// ══════════════════════════════════════════
+const RARITY = {
+  'rarity_contraband': {cls:'rg',  label:'Контрабанда', col:'#e4ae39'},
+  'rarity_covert':     {cls:'rc',  label:'Тайное',      col:'#eb4b4b'},
+  'rarity_classified': {cls:'rpk', label:'Засекреченное',col:'#d32ce6'},
+  'rarity_restricted': {cls:'rp',  label:'Запрещённое', col:'#8847ff'},
+  'rarity_rare':       {cls:'rb',  label:'Редкое',      col:'#4b69ff'},
+  'rarity_uncommon':   {cls:'rmi', label:'Необычное',   col:'#5e98d9'},
+  'rarity_common':     {cls:'rmi', label:'Ширпотреб',   col:'#b0c3d9'},
+};
+const WEARS = ['FN','MW','FT','WW','BS'];
+const WEAR_NAMES = {FN:'Factory New',MW:'Minimal Wear',FT:'Field-Tested',WW:'Well-Worn',BS:'Battle-Scarred'};
+
+function rcls(rid){return (RARITY[rid]||RARITY['rarity_common']).cls;}
+function pFmt(p){return '₽'+Math.round(p).toLocaleString('ru-RU');}
+
+// ══════════════════════════════════════════
+//  GLOBAL DATA — populated from API
+// ══════════════════════════════════════════
+let DB = {
+  skins: [],        // all skins from bymykel API
+  prices: {},       // name -> {FN, MW, FT, WW, BS} prices in RUB
+  cases: [],        // built case groups
+  ready: false,
+};
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+const S = {
+  bal:500, user:null, inv:[], openCase:null,
+  isFast:false, isDemo:false, isOpening:false, winItem:null,
+  stats:{cases:0, upgrades:0, withdrawals:0},
+};
+function save(){try{localStorage.setItem('sm7',JSON.stringify({bal:S.bal,user:S.user,inv:S.inv,stats:S.stats}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('sm7')||'{}');if(d.bal!=null)S.bal=d.bal;if(d.user)S.user=d.user;if(d.inv)S.inv=d.inv;if(d.stats)S.stats=d.stats;}catch(e){}}
+
+// ══════════════════════════════════════════
+//  BALANCE
+// ══════════════════════════════════════════
+function addBal(n){S.bal=Math.max(0,S.bal+n);save();updateBal();}
+function updateBal(){
+  const v=pFmt(S.bal);
+  const e=document.getElementById('balEl');e.textContent=v;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');
+  document.getElementById('prBal').textContent=v;
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+const PAGES=['home','case','up','pr','bt','dep','lb','gw'];
+const NB_MAP={home:'nb-home',up:'nb-up',bt:'nb-bt',lb:'nb-lb',gw:'nb-gw'};
+function nav(id){
+  PAGES.forEach(p=>document.getElementById('page-'+p)?.classList.toggle('on',p===id));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  if(NB_MAP[id])document.getElementById(NB_MAP[id])?.classList.add('on');
+  if(id==='up')initUp();
+  if(id==='bt')renderBattles();
+  if(id==='pr'){renderInv();updateProfileStats();}
+  if(id==='dep')initDep();
+  if(id==='lb')renderLB();
+  if(id==='gw')renderGW();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════
+//  API LOADING
+// ══════════════════════════════════════════
+function setProgress(pct, txt){
+  document.getElementById('ldFill').style.width = pct+'%';
+  document.getElementById('ldTxt').textContent = txt;
+}
+
+async function loadData(){
+  try {
+    // Step 1: Fetch skin images + metadata from bymykel CSGO API
+    setProgress(10, 'Загружаем базу скинов CS2...');
+    const skinsResp = await fetch('https://bymykel.github.io/CSGO-API/api/ru/skins.json');
+    if(!skinsResp.ok) throw new Error('Skins API error');
+    const skinsRaw = await skinsResp.json();
+    DB.skins = skinsRaw.filter(s => s.image && s.name && s.rarity);
+    document.getElementById('ldSkins').textContent = DB.skins.length.toLocaleString('ru-RU');
+    setProgress(40, 'Загружаем реальные цены...');
+
+    // Step 2: Fetch prices from CSGOTrader
+    const pricesResp = await fetch('https://prices.csgotrader.app/latest/prices.json');
+    if(!pricesResp.ok) throw new Error('Prices API error');
+    const pricesRaw = await pricesResp.json();
+
+    // Convert prices: USD → RUB (approx 90 RUB per 1 USD)
+    const USD_TO_RUB = 90;
+    let priceCount = 0;
+    for(const [key, val] of Object.entries(pricesRaw)){
+      if(!val) continue;
+      const prices = {};
+      if(val['Factory New']?.price)     prices.FN = val['Factory New'].price * USD_TO_RUB;
+      if(val['Minimal Wear']?.price)    prices.MW = val['Minimal Wear'].price * USD_TO_RUB;
+      if(val['Field-Tested']?.price)    prices.FT = val['Field-Tested'].price * USD_TO_RUB;
+      if(val['Well-Worn']?.price)       prices.WW = val['Well-Worn'].price * USD_TO_RUB;
+      if(val['Battle-Scarred']?.price)  prices.BS = val['Battle-Scarred'].price * USD_TO_RUB;
+      // For items without wear (knives, gloves vanilla)
+      if(!Object.keys(prices).length && val.price) prices.FN = val.price * USD_TO_RUB;
+      if(Object.keys(prices).length){ DB.prices[key] = prices; priceCount++; }
+    }
+    document.getElementById('ldPrices').textContent = priceCount.toLocaleString('ru-RU');
+    setProgress(70, 'Формируем кейсы...');
+
+    // Step 3: Build cases from real data
+    buildCases();
+    setProgress(90, 'Готово!');
+
+    // Update API status
+    const st = document.getElementById('apiStatus');
+    st.className='api-status ok';
+    document.getElementById('apiTxt').textContent =
+      `✓ Загружено ${DB.skins.length.toLocaleString('ru-RU')} скинов и ${priceCount.toLocaleString('ru-RU')} цен (CSGOTrader API) • Курс: $1 = ₽90`;
+
+  } catch(err) {
+    console.warn('API Error:', err);
+    // Fallback to embedded data
+    setProgress(80, 'API недоступен, загружаем резервные данные...');
+    buildCasesFallback();
+    const st = document.getElementById('apiStatus');
+    st.className='api-status err';
+    document.getElementById('apiTxt').textContent =
+      '⚠ Не удалось подключиться к API. Используются резервные данные. Проверьте интернет-соединение.';
+  }
+
+  setProgress(100, 'Загрузка завершена');
+  DB.ready = true;
+  renderCases();
+  buildLF();
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('gone');
+  }, 600);
+}
+
+// ══════════════════════════════════════════
+//  BUILD CASES FROM API DATA
+// ══════════════════════════════════════════
+const CASE_DEFS = [
+  // cat, label, catStyle, rarities to include, price
+  {id:'covert_plus',  cat:'Премиум',     cs:'sp', label:'Тайное+',    rarities:['rarity_contraband','rarity_covert'],                               targetPrice:5000},
+  {id:'classified',   cat:'Премиум',     cs:'sp', label:'Засекреченное',rarities:['rarity_covert','rarity_classified'],                             targetPrice:1500},
+  {id:'restricted',   cat:'Стандарт',    cs:'rg', label:'Запрещённое', rarities:['rarity_classified','rarity_restricted'],                          targetPrice:400},
+  {id:'mil_spec',     cat:'Стандарт',    cs:'rg', label:'Военного класса',rarities:['rarity_restricted','rarity_rare'],                             targetPrice:100},
+  {id:'knives_gloves',cat:'Ножи и перчатки',cs:'sp',label:'Ножи & Перчатки',rarities:['rarity_contraband','rarity_covert'],keywords:['knife','karambit','bayonet','glove','gut knife','flip knife','butterfly','falchion','shadow daggers','huntsman','bowie','ursus','stiletto','navaja','paracord','survival','talon','classic','nomad','skeleton','phantom'],targetPrice:8000},
+  {id:'awp_sniper',   cat:'AWP Снайперы',cs:'sp', label:'AWP Снайпер', rarities:['rarity_covert','rarity_classified','rarity_restricted'],keywords:['awp'],targetPrice:2000},
+  {id:'ak_rifles',    cat:'Штурмовые',  cs:'rg', label:'AK Штурм',   rarities:['rarity_covert','rarity_classified','rarity_restricted'],keywords:['ak-47','m4a1-s','m4a4'],targetPrice:800},
+  {id:'pistols',      cat:'Пистолеты',  cs:'rg', label:'Пистолеты',  rarities:['rarity_classified','rarity_restricted','rarity_rare'],keywords:['glock-18','usp-s','desert eagle','p250','five-seven','tec-9','cz75'],targetPrice:200},
+  {id:'smg_mix',      cat:'Автоматы',   cs:'rg', label:'SMG Микс',   rarities:['rarity_restricted','rarity_rare'],keywords:['mp5','mp7','mp9','mac-10','p90','pp-bizon','ump-45'],targetPrice:80},
+  {id:'all_mix',      cat:'Стандарт',   cs:'rg', label:'Мегамикс',   rarities:['rarity_classified','rarity_restricted','rarity_rare','rarity_uncommon'],targetPrice:50},
+];
+
+function getPrice(skin){
+  // Try to match by name in prices DB
+  const name = skin.name; // e.g. "AK-47 | Redline"
+  if(DB.prices[name]){
+    const p = DB.prices[name];
+    return p.FN || p.MW || p.FT || p.WW || p.BS || 0;
+  }
+  // Try partial match
+  for(const k of Object.keys(DB.prices)){
+    if(name && k && name.toLowerCase().includes(k.toLowerCase().split('|')[0]?.trim() || '') && k.toLowerCase().includes(name.toLowerCase().split('|')[0]?.trim() || '')){
+      const p = DB.prices[k];
+      return p.FN || p.MW || p.FT || p.WW || p.BS || 0;
+    }
+  }
+  return 0;
+}
+
+function getWearPrice(skin, wear){
+  const name = skin.name;
+  if(DB.prices[name]){
+    const p = DB.prices[name];
+    return p[wear] || p.FN || p.MW || p.FT || p.WW || p.BS || 0;
+  }
+  return 0;
+}
+
+function buildCases(){
+  DB.cases = [];
+  for(const def of CASE_DEFS){
+    let pool = DB.skins.filter(s => {
+      if(!def.rarities.includes(s.rarity?.id)) return false;
+      if(def.keywords && def.keywords.length){
+        const nameLow = s.name.toLowerCase();
+        return def.keywords.some(kw => nameLow.includes(kw));
+      }
+      return true;
+    });
+
+    // Attach prices
+    pool = pool.map(s => ({...s, price: getPrice(s)})).filter(s => s.price > 0);
+
+    // Sort by price desc, take top N
+    pool.sort((a,b) => b.price - a.price);
+    const skins = pool.slice(0, Math.min(24, pool.length));
+    if(skins.length < 3) continue;
+
+    // Case price = avg of skins / 15, roughly
+    const avgPrice = skins.reduce((a,b)=>a+b.price,0) / skins.length;
+    const casePrice = Math.max(def.targetPrice * 0.5, Math.min(def.targetPrice * 2, avgPrice / 12));
+
+    DB.cases.push({
+      id: def.id, cat: def.cat, cs: def.cs,
+      name: def.label, items: skins.length,
+      price: Math.round(casePrice * 100) / 100,
+      skins: skins.map(s => ({
+        id: s.id, name: s.name, image: s.image,
+        rid: s.rarity?.id || 'rarity_common',
+        p: Math.round(s.price), w: 'FT',
+      }))
+    });
+  }
+
+  // Update price slider max
+  const maxP = Math.max(...DB.cases.map(c=>c.price));
+  document.getElementById('slMax').textContent = pFmt(maxP);
+}
+
+// ══════════════════════════════════════════
+//  FALLBACK DATA (if API fails)
+// ══════════════════════════════════════════
+function buildCasesFallback(){
+  DB.cases = [
+    {id:'elite',cat:'Премиум',cs:'sp',name:'Элита',items:8,price:4500,skins:[
+      {id:1,name:'AWP | Dragon Lore',image:'https://community.akamai.steamstatic.com/economy/image/class/440/2048835696/200fx125f',rid:'rarity_covert',p:150000,w:'FT'},
+      {id:2,name:'M4A4 | Howl',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310776366/200fx125f',rid:'rarity_contraband',p:80000,w:'FT'},
+      {id:3,name:'AK-47 | Fire Serpent',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310776537/200fx125f',rid:'rarity_covert',p:42000,w:'FT'},
+      {id:4,name:'Karambit | Fade',image:'https://community.akamai.steamstatic.com/economy/image/class/440/2048838560/200fx125f',rid:'rarity_contraband',p:58000,w:'FT'},
+      {id:5,name:'AK-47 | Wild Lotus',image:'https://community.akamai.steamstatic.com/economy/image/class/440/4175419978/200fx125f',rid:'rarity_covert',p:45000,w:'FT'},
+      {id:6,name:'AWP | Gungnir',image:'https://community.akamai.steamstatic.com/economy/image/class/440/3071598429/200fx125f',rid:'rarity_covert',p:89000,w:'FT'},
+    ]},
+    {id:'standard',cat:'Стандарт',cs:'rg',name:'Стандартный',items:10,price:200,skins:[
+      {id:7,name:'AK-47 | Asiimov',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310775640/200fx125f',rid:'rarity_classified',p:3500,w:'FT'},
+      {id:8,name:'AWP | Asiimov',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310775786/200fx125f',rid:'rarity_classified',p:9800,w:'FT'},
+      {id:9,name:'M4A1-S | Hot Rod',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310776073/200fx125f',rid:'rarity_classified',p:8500,w:'FT'},
+      {id:10,name:'Glock-18 | Fade',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310775779/200fx125f',rid:'rarity_classified',p:4500,w:'FT'},
+      {id:11,name:'AK-47 | Bloodsport',image:'https://community.akamai.steamstatic.com/economy/image/class/440/1698595701/200fx125f',rid:'rarity_classified',p:2800,w:'FT'},
+      {id:12,name:'Desert Eagle | Blaze',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310775822/200fx125f',rid:'rarity_classified',p:7000,w:'FT'},
+    ]},
+    {id:'budget',cat:'Стандарт',cs:'rg',name:'Бюджетный',items:12,price:50,skins:[
+      {id:13,name:'AK-47 | Redline',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310776327/200fx125f',rid:'rarity_restricted',p:950,w:'FT'},
+      {id:14,name:'M4A4 | Asiimov',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310775956/200fx125f',rid:'rarity_restricted',p:2200,w:'FT'},
+      {id:15,name:'AWP | Hyper Beast',image:'https://community.akamai.steamstatic.com/economy/image/class/440/1301976774/200fx125f',rid:'rarity_restricted',p:1800,w:'FT'},
+      {id:16,name:'P250 | Sand Dune',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310776222/200fx125f',rid:'rarity_rare',p:120,w:'FT'},
+      {id:17,name:'FAMAS | Mecha Industries',image:'https://community.akamai.steamstatic.com/economy/image/class/440/310775956/200fx125f',rid:'rarity_restricted',p:450,w:'FT'},
+    ]},
+  ];
+}
+
+// ══════════════════════════════════════════
+//  RENDER CASES
+// ══════════════════════════════════════════
+function renderCases(){
+  if(!DB.ready && !DB.cases.length) return;
+  const q = document.getElementById('srchIn').value.toLowerCase();
+  const sort = document.getElementById('sortSel').value;
+
+  let cases = DB.cases.filter(c => c.name.toLowerCase().includes(q));
+  if(sort==='asc') cases = [...cases].sort((a,b)=>a.price-b.price);
+  if(sort==='desc') cases = [...cases].sort((a,b)=>b.price-a.price);
+
+  const groups = {};
+  cases.forEach(c=>{if(!groups[c.cat])groups[c.cat]=[];groups[c.cat].push(c);});
+
+  document.getElementById('caseSections').innerHTML = Object.entries(groups).map(([cat,arr])=>`
+    <div class="cat-sec">
+      ${arr[0].cs==='sp'?'<div class="cat-spring">Premium</div>':`<div class="cat-reg">${cat}</div>`}
+      <div class="cg">${arr.map((c,i)=>{
+        // Use top skin image for case art
+        const topSkin = c.skins[0];
+        const rarCls = topSkin ? rcls(topSkin.rid) : 'rb';
+        return `<div class="cc" style="animation-delay:${i*.04}s" onclick="openCasePage('${c.id}')">
+          <div class="cc-art">
+            <div class="cc-box ${rarCls}">
+              ${topSkin?.image
+                ? `<img class="cc-img" src="${topSkin.image}" alt="${c.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="cc-ico" style="display:none">📦</span>`
+                : `<span class="cc-ico">📦</span>`}
+            </div>
+            <div class="cc-glow"></div>
+          </div>
+          <div class="cc-name">${c.name}</div>
+          <div class="cc-meta">${c.items} скинов</div>
+          <div class="cc-btn">${pFmt(c.price)}</div>
+        </div>`;
+      }).join('')}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  CASE OPENING
+// ══════════════════════════════════════════
+function openCasePage(id){
+  const c = DB.cases.find(x=>x.id===id);
+  if(!c) return;
+  S.openCase = c;
+  document.getElementById('coTitle').textContent = c.name.toUpperCase();
+  document.getElementById('coSub').textContent = `${c.items} предметов • цена кейса: ${pFmt(c.price)}`;
+  document.getElementById('coPrice').textContent = c.price.toLocaleString('ru-RU');
+  document.getElementById('coCount').textContent = c.skins.length + ' предметов';
+  buildRoulette(c); buildContents(c); closeWin(); nav('case');
+}
+
+function buildRoulette(c){
+  const t = document.getElementById('coTrack');
+  t.style.transition='none'; t.style.transform='translateX(0)';
+  const pool = [...c.skins,...c.skins,...c.skins,...c.skins];
+  const items = Array.from({length:60},(_,i)=>pool[i%pool.length]);
+  t.innerHTML = items.map(item=>`
+    <div class="rit ${rcls(item.rid)}">
+      <div class="rit-pr">${pFmt(item.p)}</div>
+      <img class="rit-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.opacity='.3'">
+      <div class="rit-w">${item.name.split(' | ')[0]||item.name}</div>
+      <div class="rit-s">${item.name.split(' | ')[1]||''}</div>
+    </div>`).join('');
+}
+
+function buildContents(c){
+  document.getElementById('coCG').innerHTML = c.skins.map(item=>`
+    <div class="co-ci ${rcls(item.rid)}" title="${item.name}">
+      <div class="co-ci-pr">${pFmt(item.p)}</div>
+      <img class="co-ci-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.opacity='.2'">
+      <div class="co-ci-w">${item.name.split(' | ')[0]||item.name}</div>
+      <div class="co-ci-s">${item.name.split(' | ')[1]||''}</div>
+    </div>`).join('');
+}
+
+function toggleFast(){S.isFast=!S.isFast;const b=document.getElementById('btnFast');b.classList.toggle('on',S.isFast);b.classList.toggle('off',!S.isFast);}
+function toggleDemo(){S.isDemo=!S.isDemo;const b=document.getElementById('btnDemo');b.classList.toggle('on',S.isDemo);b.classList.toggle('off',!S.isDemo);}
+
+function openCase(){
+  if(S.isOpening) return;
+  const c = S.openCase; if(!c) return;
+  if(!S.isDemo && S.bal < c.price){showToast('Недостаточно средств! Пополните баланс.','err');nav('dep');return;}
+  if(!S.isDemo) addBal(-c.price);
+  S.isOpening = true;
+  const btn = document.getElementById('coOpenBtn'); btn.disabled = true;
+  document.getElementById('coOpenTxt').textContent = 'Открываем...';
+
+  // Pick winner (weighted by rarity — lower rarity = less chance)
+  const rarityWeight = {rarity_contraband:0.5, rarity_covert:2, rarity_classified:5, rarity_restricted:15, rarity_rare:40, rarity_uncommon:70, rarity_common:100};
+  const totalW = c.skins.reduce((a,s)=>(a+(rarityWeight[s.rid]||50)),0);
+  let rand = Math.random()*totalW, winner = c.skins[0];
+  for(const sk of c.skins){rand-=(rarityWeight[sk.rid]||50);if(rand<=0){winner=sk;break;}}
+  S.winItem = winner;
+
+  const t = document.getElementById('coTrack');
+  const IW = 160;
+  const spinTo = -(43*IW) + (Math.random()*80-40);
+  const dur = S.isFast ? 2000 : 6000;
+  setTimeout(()=>{t.style.transition=`transform ${dur}ms cubic-bezier(0.15,0.85,0.15,1)`;t.style.transform=`translateX(${spinTo}px)`;},50);
+
+  setTimeout(()=>{
+    S.isOpening = false; btn.disabled = false;
+    document.getElementById('coOpenTxt').innerHTML = `Открыть за ₽<span id="coPrice">${c.price.toLocaleString('ru-RU')}</span>`;
+    showWin(winner);
+    S.stats.cases++;
+    if(!S.isDemo){
+      const wear = WEARS[Math.floor(Math.random()*5)];
+      S.inv.push({...winner, uid: Date.now()+Math.random(), wear, displayPrice: winner.p});
+      save();
+    }
+  }, dur+200);
+}
+
+function showWin(item){
+  const card = document.getElementById('coWcard');
+  card.className = 'co-wcard '+rcls(item.rid);
+  const img = document.getElementById('coWimg');
+  img.src = item.image; img.style.display = 'block';
+  const wear = WEARS[Math.floor(Math.random()*5)];
+  document.getElementById('coWname').textContent = item.name;
+  document.getElementById('coWwear').textContent = WEAR_NAMES[wear] || wear;
+  document.getElementById('coWprice').textContent = pFmt(item.p);
+  document.getElementById('coWin').classList.add('show');
+}
+
+function closeWin(){
+  document.getElementById('coWin').classList.remove('show');
+  if(S.openCase) buildRoulette(S.openCase);
+}
+
+function sellWin(){
+  if(!S.winItem) return;
+  addBal(S.winItem.p);
+  const idx = S.inv.findIndex(x=>x.uid===S.winItem.uid);
+  if(idx>-1) S.inv.splice(idx,1);
+  save();
+  showToast(`✅ Продано за ${pFmt(S.winItem.p)}!`,'ok');
+  closeWin(); confetti('#f6c860');
+}
+
+// ══════════════════════════════════════════
+//  UPGRADES
+// ══════════════════════════════════════════
+const MULTS = ['1.5x','2x','5x','10x','20x'];
+let upStoreAll = [];
+function initUp(){
+  document.getElementById('upMults').innerHTML = MULTS.map(m=>`<div class="up-mult${m==='10x'?' on':''}" onclick="setMult('${m}',this)">${m}</div>`).join('');
+  setCircle(10);
+  // My items
+  const myEl = document.getElementById('upMy');
+  if(S.inv.length){
+    myEl.innerHTML = S.inv.map((item,i)=>`
+      <div class="up-item" id="umi${i}" onclick="togUpMy(${i},this)">
+        <div class="up-item-pr">${pFmt(item.displayPrice||item.p)}</div>
+        <img class="up-item-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.opacity='.2'">
+        <div class="up-item-w">${item.name.split(' | ')[0]||item.name}</div>
+        <div class="up-item-n">${item.name.split(' | ')[1]||''}</div>
+      </div>`).join('');
+  } else {
+    myEl.innerHTML = '<div class="up-empty">Нет предметов в инвентаре</div>';
+  }
+  // Store items
+  upStoreAll = DB.cases.flatMap(c=>c.skins).sort((a,b)=>b.p-a.p);
+  filterUpStore();
+}
+
+function filterUpStore(){
+  const q = (document.getElementById('upStoreSrch')?.value||'').toLowerCase();
+  const items = upStoreAll.filter(s=>!q||s.name.toLowerCase().includes(q)).slice(0,20);
+  document.getElementById('upStore').innerHTML = items.map((item,i)=>`
+    <div class="up-item" onclick="this.classList.toggle('sel');updateUpStoreVal()">
+      <div class="up-item-pr">${pFmt(item.p)}</div>
+      <img class="up-item-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.opacity='.2'">
+      <div class="up-item-w">${item.name.split(' | ')[0]||item.name}</div>
+      <div class="up-item-n">${item.name.split(' | ')[1]||''}</div>
+    </div>`).join('');
+}
+
+function togUpMy(i, el){el.classList.toggle('sel'); updateUpMyVal();}
+function selAllMy(){document.querySelectorAll('#upMy .up-item').forEach(x=>x.classList.add('sel'));updateUpMyVal();}
+function updateUpMyVal(){
+  const sel = document.querySelectorAll('#upMy .up-item.sel');
+  let total = 0;
+  sel.forEach((el,i)=>{const item=S.inv[parseInt(el.id.replace('umi',''))];if(item)total+=item.p||0;});
+  document.getElementById('upMyVal').textContent = pFmt(total);
+}
+function updateUpStoreVal(){
+  const sel = document.querySelectorAll('#upStore .up-item.sel');
+  let total = 0;
+  sel.forEach(el=>{const pr=el.querySelector('.up-item-pr')?.textContent||'0';total+=parseInt(pr.replace(/[^0-9]/g,''))||0;});
+  document.getElementById('upStoreVal').textContent = pFmt(total);
+}
+
+function setMult(m, el){
+  document.querySelectorAll('.up-mult').forEach(x=>x.classList.remove('on')); el.classList.add('on');
+  setCircle(Math.min(100, Math.round(100/parseFloat(m))));
+}
+function setCircle(pct){
+  const circ=2*Math.PI*40, fill=(pct/100)*circ;
+  document.getElementById('upCF').setAttribute('stroke-dasharray',`${fill} ${circ-fill}`);
+  document.getElementById('upPct').textContent = pct+'%';
+}
+function doUpgrade(){
+  const pct = parseInt(document.getElementById('upPct').textContent);
+  if(Math.random()*100 < pct){showToast('🎉 Апгрейд успешен!','ok');confetti('#f6c860');}
+  else showToast('💀 Неудача! Предметы потеряны','err');
+}
+
+// ══════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════
+function updateProfileStats(){
+  if(S.user) document.getElementById('prUname').textContent = S.user.name;
+  document.getElementById('prStatCases').textContent = S.stats.cases.toLocaleString('ru-RU');
+  document.getElementById('prStatWith').textContent = S.stats.withdrawals.toLocaleString('ru-RU');
+  document.getElementById('prStatUp').textContent = S.stats.upgrades.toLocaleString('ru-RU');
+  // Best drop
+  if(S.inv.length){
+    const best = S.inv.reduce((a,b)=>(b.p>a.p?b:a), S.inv[0]);
+    document.getElementById('prBestP').textContent = pFmt(best.p);
+    const parts = best.name.split(' | ');
+    document.getElementById('prBestW').textContent = parts[0]||best.name;
+    document.getElementById('prBestS').textContent = parts[1]||'';
+  }
+}
+
+function renderInv(){
+  updateProfileStats();
+  const grid = document.getElementById('invGrid');
+  document.getElementById('invN').textContent = S.inv.length;
+  document.getElementById('invUpN').textContent = S.stats.upgrades;
+  if(!S.inv.length){
+    grid.innerHTML = '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;height:160px;color:var(--g5)">Инвентарь пуст — откройте кейс!</div>';
+    return;
+  }
+  grid.innerHTML = S.inv.map((item,i)=>`
+    <div class="inv-item">
+      <div class="inv-item-pr">${pFmt(item.p)}</div>
+      <img class="inv-item-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.opacity='.2'">
+      <div class="inv-item-q">${item.wear||'FT'}</div>
+      <div class="inv-item-w">${item.name.split(' | ')[0]||item.name}</div>
+      <div class="inv-item-n">${item.name.split(' | ')[1]||''}</div>
+      <div class="inv-acts">
+        <button class="inv-ab inv-ab-sell" onclick="event.stopPropagation();sellOne(${i})" title="Продать">🛒</button>
+        <button class="inv-ab inv-ab-dl" onclick="event.stopPropagation();showToast('⬇ Вывод скоро!','gold')" title="Вывести">⬇</button>
+      </div>
+    </div>`).join('');
+}
+
+function sellOne(i){
+  const item = S.inv[i]; if(!item) return;
+  addBal(item.p); S.inv.splice(i,1); save();
+  showToast(`Продано ${pFmt(item.p)}!`,'ok'); renderInv();
+}
+function sellAll(){
+  if(!S.inv.length){showToast('Нет предметов','err');return;}
+  const total = S.inv.reduce((a,b)=>a+b.p,0);
+  addBal(total); S.inv=[]; save();
+  showToast(`✅ Всё продано за ${pFmt(total)}!`,'ok'); renderInv(); confetti('#a3e635');
+}
+function setInvTab(btn){document.querySelectorAll('.inv-tab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');}
+
+// ══════════════════════════════════════════
+//  BATTLES
+// ══════════════════════════════════════════
+function renderBattles(){
+  const cases = DB.cases.slice(0,5);
+  document.getElementById('btList').innerHTML = Array.from({length:5},(_,i)=>{
+    const c = cases[i%cases.length];
+    const topSkins = c ? c.skins.slice(0,5) : [];
+    return `<div class="bt-row" onclick="showToast('👁 Просмотр батла — скоро!','gold')">
+      <div class="bt-players">
+        <div class="bt-pl bt-pl-f">🎮</div>
+        <div class="bt-vs">VS</div>
+        <div class="bt-pl bt-pl-e">+</div><div class="bt-pl bt-pl-e">+</div><div class="bt-pl bt-pl-e">+</div>
+      </div>
+      <div class="bt-cases">
+        ${topSkins.map((s,j)=>`<div class="bt-case">${j===0?'<div class="bt-case-n">x2</div>':''}<img src="${s.image}" alt="" loading="lazy" onerror="this.src=''" style="width:48px;height:32px;object-fit:contain"></div>`).join('')}
+      </div>
+      <div class="bt-info">
+        <div><div class="bt-wait-lbl">Ожидание</div><div class="bt-wait-price">${c?pFmt(c.price*5):'—'}</div></div>
+        <button class="bt-watch" onclick="event.stopPropagation();showToast('👁 Смотреть батл!','ok')">👁 Смотреть</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  LIVE FEED
+// ══════════════════════════════════════════
+function buildLF(){
+  const all = DB.cases.flatMap(c=>c.skins);
+  if(!all.length) return;
+  const picks = Array.from({length:24},()=>all[Math.floor(Math.random()*all.length)]);
+  document.getElementById('lfTrack').innerHTML = [...picks,...picks].map(item=>`
+    <div class="lf-item ${rcls(item.rid)}">
+      <img class="lf-img" src="${item.image}" alt="" loading="lazy" onerror="this.style.display='none'">
+      <div class="lf-info">
+        <div class="lf-w">${item.name.split(' | ')[0]||item.name}</div>
+        <div class="lf-s">${item.name.split(' | ')[1]||''}</div>
+        <div class="lf-p">${pFmt(item.p)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  DEPOSIT
+// ══════════════════════════════════════════
+const DEP_METHODS=[
+  {ico:'СБП',n:'SBP',tag:'SBP',cat:'Карты'},{ico:'МИР',n:'Мир/Visa',tag:'Cards RUB',cat:'Карты'},
+  {ico:'PP',n:'PayPal',tag:'Cards EU',cat:'Карты'},{ico:'FK',n:'FK Wallet',tag:'RUB',cat:'Карты'},
+  {ico:'₿',n:'Bitcoin',tag:'Crypto',cat:'Крипта'},{ico:'TON',n:'TON',tag:'Crypto',cat:'Крипта'},
+  {ico:'TRX',n:'Tron',tag:'Crypto',cat:'Крипта'},{ico:'USDT',n:'USDT',tag:'Crypto',cat:'Крипта'},
+  {ico:'SOL',n:'Solana',tag:'Crypto',cat:'Крипта'},{ico:'SK',n:'Skinout',tag:'Skins',cat:'Скины'},
+];
+function initDep(){
+  const cats=['Все',...new Set(DEP_METHODS.map(m=>m.cat))];
+  document.getElementById('depTabs').innerHTML = cats.map((t,i)=>`<button class="dep-tab${i===0?' on':''}" onclick="setDepTab('${t}',this)">${t}</button>`).join('');
+  renderDepMethods('Все');
+  document.getElementById('depAmtsG').innerHTML = [50,100,250,500,1000,2500].map(a=>`<button class="dep-amt" onclick="doDep(${a})">${pFmt(a)}</button>`).join('');
+}
+function setDepTab(cat,btn){document.querySelectorAll('.dep-tab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');renderDepMethods(cat);}
+function renderDepMethods(cat){
+  const ms = cat==='Все'?DEP_METHODS:DEP_METHODS.filter(m=>m.cat===cat);
+  const bycat={};ms.forEach(m=>{if(!bycat[m.cat])bycat[m.cat]=[];bycat[m.cat].push(m);});
+  document.getElementById('depSections').innerHTML = Object.entries(bycat).map(([c,arr])=>`
+    <div style="margin-bottom:28px"><h2 style="font-size:17px;font-weight:700;margin-bottom:16px">${c}</h2>
+    <div class="dep-methods">${arr.map((m,i)=>`
+      <div class="dep-method${i===0&&cat==='Все'?' sel':''}" onclick="selDM(this,'${m.ico}','${m.n}')">
+        <div class="dep-method-tag">${i===0&&cat==='Все'?'✓':m.tag}</div>
+        <div class="dep-method-lbl">${m.ico}</div>
+        <div class="dep-method-sub">${m.n}</div>
+      </div>`).join('')}</div></div>`).join('');
+}
+function selDM(el,ico,name){
+  document.querySelectorAll('.dep-method').forEach(x=>{x.classList.remove('sel');const t=x.querySelector('.dep-method-tag');if(t&&t.textContent==='✓')t.textContent=t.dataset.orig||'';});
+  el.classList.add('sel');const t=el.querySelector('.dep-method-tag');if(t){t.dataset.orig=t.textContent;t.textContent='✓';}
+  document.getElementById('depSelIco').textContent=ico; document.getElementById('depSelName').textContent=name;
+}
+function doDep(a){addBal(a);showToast(`+${pFmt(a)} зачислено!`,'ok');}
+function depCus(){const v=parseFloat(document.getElementById('depCusIn').value)||0;v>=50?doDep(v):showToast('Минимум ₽50','err');}
+
+// ══════════════════════════════════════════
+//  LEADERBOARD
+// ══════════════════════════════════════════
+const LB_USERS=[
+  {n:'ProPlayer',b:662603,prize:15000,av:'🏆'},{n:'n3zakon3n',b:145820,prize:8000,av:'⚡'},
+  {n:'GhostSniper',b:98400,prize:5000,av:'👻'},{n:'xX_King_Xx',b:74200,prize:3000,av:'👑'},
+  {n:'DarkKnight',b:62100,prize:2000,av:'🗡️'},{n:'IceStrike',b:51800,prize:1500,av:'❄️'},
+  {n:'Vader2077',b:43900,prize:1000,av:'🤖'},
+];
+function renderLB(){
+  const [f,s,t,...rest]=LB_USERS;
+  document.getElementById('lbPodium').innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;width:33%">
+      <div style="width:60px;height:60px;border-radius:50%;background:var(--hov);border:4px solid #9ca3af;display:flex;align-items:center;justify-content:center;font-size:24px;position:relative">${s.av}<div style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;background:#9ca3af;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#000">2</div></div>
+      <div style="height:100px;background:linear-gradient(to top,rgba(156,163,175,.12),transparent);border-top:2px solid #9ca3af;width:100%;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;margin-top:-8px">
+        <div style="font-weight:700;font-size:13px;text-align:center">${s.n}</div>
+        <div style="font-size:11px;color:#9ca3af;margin:2px 0">${pFmt(s.b)}</div>
+        <div style="font-size:9px;color:var(--g5);text-transform:uppercase">ПРИЗ</div>
+        <div style="font-weight:700;font-size:13px">${pFmt(s.prize)}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;width:34%">
+      <div style="font-size:28px;margin-bottom:4px">🏆</div>
+      <div style="width:72px;height:72px;border-radius:50%;background:var(--hov);border:4px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;box-shadow:0 0 20px rgba(246,200,96,.3)">${f.av}<div style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#000">1</div></div>
+      <div style="height:140px;background:linear-gradient(to top,rgba(246,200,96,.15),transparent);border-top:2px solid var(--gold);width:100%;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;margin-top:-10px">
+        <div style="font-weight:700;font-size:14px;text-align:center">${f.n}</div>
+        <div style="font-size:12px;color:var(--gold);margin:2px 0">${pFmt(f.b)}</div>
+        <div style="font-size:9px;color:var(--gold);text-transform:uppercase">ПРИЗ</div>
+        <div style="font-weight:700;font-size:14px">${pFmt(f.prize)}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;width:33%">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--hov);border:4px solid #b45309;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative">${t.av}<div style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;background:#b45309;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#fff">3</div></div>
+      <div style="height:80px;background:linear-gradient(to top,rgba(180,83,9,.12),transparent);border-top:2px solid #b45309;width:100%;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;margin-top:-8px">
+        <div style="font-weight:700;font-size:13px;text-align:center">${t.n}</div>
+        <div style="font-size:11px;color:#b45309;margin:2px 0">${pFmt(t.b)}</div>
+        <div style="font-size:9px;color:var(--g5);text-transform:uppercase">ПРИЗ</div>
+        <div style="font-weight:700;font-size:13px">${pFmt(t.prize)}</div>
+      </div>
+    </div>`;
+  document.getElementById('lbList').innerHTML=rest.map((u,i)=>`
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px">
+      <div style="font-size:16px;font-weight:900;width:28px;text-align:center;color:var(--g4)">${i+4}</div>
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--hov);display:flex;align-items:center;justify-content:center;font-size:18px">${u.av}</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:14px">${u.n}</div><div style="font-size:12px;color:var(--g4)">${pFmt(u.b)}</div></div>
+      <div style="font-weight:700;color:var(--gold);font-size:14px">${pFmt(u.prize)}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  GIVEAWAYS
+// ══════════════════════════════════════════
+function renderGW(){
+  const items = DB.cases.flatMap(c=>c.skins).slice(0,8);
+  const TIMES=['01:23:45','03:12:09','05:44:22','08:07:33','11:59:01','14:22:18','18:05:47','22:41:03'];
+  document.getElementById('gwGrid').innerHTML = items.map((item,i)=>`
+    <div style="background:var(--card);border-radius:18px;border:1px solid var(--brd);overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s" onmouseover="this.style.transform='translateY(-3px)';this.style.borderColor='#4b5563'" onmouseout="this.style.transform='';this.style.borderColor=''">
+      <div style="background:var(--brd);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Ежедневный</span>
+        <span style="display:flex;align-items:center;gap:4px;background:var(--hov);padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;color:var(--gold)">👥 ${5+i} победителей</span>
+      </div>
+      <div style="height:160px;background:linear-gradient(180deg,rgba(107,114,128,.08),rgba(17,24,39,.3));border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:center;position:relative;padding:10px">
+        <img src="${item.image}" alt="" style="max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5))">
+        <div style="position:absolute;bottom:8px;right:8px;background:var(--hov);font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;border:1px solid var(--brd)">FT</div>
+      </div>
+      <div style="padding:14px;flex:1;display:flex;flex-direction:column">
+        <div style="font-size:11px;color:var(--g4)">${item.name.split(' | ')[0]||item.name}</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">${item.name.split(' | ')[1]||''}</div>
+        <div style="color:var(--gold);font-weight:700;font-size:14px;margin-bottom:14px">${pFmt(item.p)}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--g4);margin-bottom:14px;margin-top:auto">
+          <span>🕒 До конца:</span><span style="font-weight:700;color:var(--text);font-family:monospace">${TIMES[i]}</span>
+        </div>
+        <button style="width:100%;background:var(--gold);color:#000;padding:10px;border-radius:12px;font-weight:700;font-size:13px;border:none;cursor:pointer;transition:background .18s" onmouseover="this.style.background='#ffd580'" onmouseout="this.style.background='var(--gold)'" onclick="showToast('🎉 Вы участвуете! Удачи!','ok')">Участвовать</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════
+function openSteam(){document.getElementById('mSteam').classList.add('open');}
+function doLogin(){
+  const n = document.getElementById('steamNick').value.trim()||'Player_'+Math.floor(Math.random()*9999);
+  S.user={name:n}; save(); updateAuthUI(); addBal(500);
+  showToast(`🎮 Добро пожаловать, ${n}! +₽500`,'ok'); closeMod('mSteam');
+}
+function doLogout(){S.user=null;save();updateAuthUI();showToast('👋 До свидания!','ok');nav('home');}
+function updateAuthUI(){
+  if(S.user){
+    document.getElementById('hUser').style.display='flex';document.getElementById('hLogin').style.display='none';
+    document.getElementById('prUname').textContent=S.user.name;
+  }else{
+    document.getElementById('hUser').style.display='none';document.getElementById('hLogin').style.display='flex';
+  }
+}
+function closeMod(id){document.getElementById(id).classList.remove('open');}
+
+// ══════════════════════════════════════════
+//  TOASTS + CONFETTI + MISC
+// ══════════════════════════════════════════
+function showToast(msg,type=''){
+  const w=document.getElementById('tw');const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;
+  w.appendChild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),500);},3400);
+}
+function confetti(color){
+  const c=[color,'#fff','#ffd700'];
+  for(let i=0;i<60;i++){
+    const el=document.createElement('div');el.className='conf';const s=5+Math.random()*8;
+    el.style.cssText=`width:${s}px;height:${s}px;background:${c[i%3]};left:${10+Math.random()*80}vw;top:0;border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),5000);
+  }
+}
+function animOnline(){let n=480;setInterval(()=>{n+=Math.floor((Math.random()-.4)*4);n=Math.max(300,Math.min(600,n));document.getElementById('onlineCnt').textContent=n;},3500);}
+function animStats(){setInterval(()=>{const e=document.getElementById('fs1');if(e){const v=parseInt(e.textContent.replace(/\s/g,''));e.textContent=(v+Math.floor(Math.random()*4)).toLocaleString('ru-RU');}},2000);}
+
+// ══════════════════════════════════════════
+//  PRICE SLIDER
+// ══════════════════════════════════════════
+function startSlide(e){
+  e.preventDefault();
+  const move = ev => {
+    const tr=document.getElementById('slTrack');const r=tr.getBoundingClientRect();
+    const pct=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));
+    document.getElementById('slFill').style.width=(pct*100)+'%';
+    document.getElementById('slThumb').style.left=(pct*100)+'%';
+    document.getElementById('slThumb').style.right='auto';
+  };
+  const up=()=>{document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);renderCases();};
+  document.addEventListener('mousemove',move);
+  document.addEventListener('mouseup',up);
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+load();
+updateBal();
+if(S.user)updateAuthUI();
+else{document.getElementById('hUser').style.display='flex';document.getElementById('hLogin').style.display='none';}
+animOnline();
+animStats();
+
+document.getElementById('mSteam').addEventListener('click',function(e){if(e.target===this)closeMod('mSteam');});
+document.getElementById('steamNick').addEventListener('keypress',e=>{if(e.key==='Enter')doLogin();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMod('mSteam');});
+
+// START — load from API
+window.addEventListener('load', loadData);
+</script>
+</body>
+</html>
